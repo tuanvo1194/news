@@ -23,7 +23,10 @@ thiện không gian.
 - **Không khuyên đầu tư, không dự báo giá.** Chỉ trình bày diễn biến và lý
   do, không nói "nên mua/bán".
 - Tin phải **đối chiếu chéo ít nhất 2 nguồn độc lập** khi là tin lớn
-  (chiến tranh, biến động giá mạnh, chính sách mới).
+  (chiến tranh, biến động giá mạnh, chính sách mới). Lần theo nguồn gốc của
+  từng thông tin. Hai báo đăng lại cùng một bản Reuters hoặc dẫn cùng một
+  thông cáo chỉ tính là một nguồn cho thông tin đó. Nếu mới có một nguồn,
+  ghi rõ bên cung cấp và phần còn chờ kiểm chứng.
 
 ## §1. Chủ đề (Tuấn chốt 06/12/2026)
 
@@ -34,10 +37,12 @@ cầu — trong tương lai nguồn tin và chủ đề sẽ được update th�
    chip và hạ tầng tính toán, ứng dụng lớn. (Ví dụ: DeepSeek giữ lại mô
    hình tiên tiến chờ kiểm tra an toàn; AI phát hiện lỗ hổng mã hóa, thúc
    đẩy chuyển sang hậu lượng tử.)
-2. **Giá dầu và vì sao lên/xuống** — luôn nêu rõ lý do: cung (tồn kho,
+2. **Giá dầu và vì sao lên/xuống** — đối chiếu biến động giá với dữ kiện về cung (tồn kho,
    sản lượng, OPEC, vận chuyển qua eo biển), cầu (việc làm, tăng trưởng),
    địa chính trị. Giá chuẩn: Brent và WTI (USD/thùng), kèm giá xăng dầu
-   trong nước khi có điều chỉnh.
+   trong nước khi có điều chỉnh. Ghi riêng dữ kiện đã công bố và cách nguồn tin giải thích
+   biến động của phiên. Khi chưa đủ căn cứ, ghi “chưa xác định được nguyên
+   nhân chính”. Nếu các nguồn giải thích khác nhau, nêu ngắn gọn từng nhận định.
 3. **Giá vàng** — giá thế giới (USD/ounce, Kitco) + giá trong nước (SJC
    mua/bán, VND/lượng) + chênh lệch trong nước so với thế giới, và lý do
    biến động (lãi suất Fed, USD, nhu cầu trú ẩn).
@@ -64,7 +69,7 @@ truyền mạng xã hội chưa kiểm chứng.
 ## §3. Cách viết một tin
 
 Mỗi tin gồm: **tiêu đề ngắn — tóm tắt 2–4 câu — vì sao quan trọng (1–2
-câu, riêng mục dầu/vàng thì lý do là bắt buộc) — số liệu chính — nguồn +
+câu, với dầu/vàng nêu nguyên nhân có căn cứ hoặc ghi rõ phần chưa xác định) — số liệu chính — nguồn +
 ngày — hashtag**.
 
 - Ngôn ngữ trung lập, không giật gân, không từ cảm thán.
@@ -72,6 +77,23 @@ ngày — hashtag**.
 - Ghi rõ ngày của tin (ngày xảy ra, không phải ngày Mèo viết).
 
 ## §4. Tổ chức lưu trữ — ngày / tuần / tháng / năm
+
+**Dựng và cập nhật artifact trên Muse**
+
+1. Tìm không gian `tin-tuc-hang-ngay`. Nếu chưa có, tạo không gian “Tin tức
+   hàng ngày” với trang chủ mở bản tin mới nhất, lối tra cứu theo ngày và bộ
+   lọc chủ đề. Nếu đã có, dùng lại không gian và các mục hiện hữu.
+2. Dùng ngày Việt Nam (UTC+7) để tìm hoặc tạo một mục duy nhất cho ngày
+   đang cập nhật. Xếp tin theo 5 chủ đề ở §1, giữ ngày xảy ra và liên kết
+   nguồn trên từng tin. Liên kết mục ngày từ trang chủ và mục lưu trữ.
+3. Khi chạy lại hoặc tiếp tục sau gián đoạn, đọc mục ngày trước khi ghi.
+   Tin đã có cùng sự kiện và diễn biến thì dùng lại mục cũ, kể cả khi báo
+   khác đăng lại. Nếu có chi tiết mới, cập nhật mục đó kèm nguồn và giờ
+   cập nhật. Thêm mục riêng cho sự kiện mới. Giữ các tin và ngày đã lưu.
+4. Cho mỗi hashtag mở danh sách tin mang thẻ đó trên toàn bộ kho, mới nhất
+   trước. Kiểm tra bằng cách mở trang chủ đến bản tin hôm nay, mở một nguồn,
+   rồi bấm `#GiaDau`. Khi đã có tin dầu ở hai ngày, cả hai phải xuất hiện và
+   mỗi kết quả phải dẫn về đúng tin trong mục ngày tương ứng.
 
 - **Ngày:** mỗi ngày một mục, tin xếp theo chủ đề (§1), mới nhất trước.
 - **Tuần:** cuối tuần có bản tổng kết tuần cho từng chủ đề (diễn biến
