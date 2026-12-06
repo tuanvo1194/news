@@ -17,6 +17,8 @@ var CODES = {
 
 var RANGES = [
   { key: 'all', label: 'Tất cả', n: 130 },
+    { key: '1y', label: '1 năm', n: 260 },
+    { key: '6m', label: '6 tháng', n: 130 },
   { key: '3m', label: '3 tháng', n: 66 },
   { key: '1m', label: '1 tháng', n: 22 }
 ];
@@ -198,9 +200,9 @@ function renderNews() {
 
 function priceRow(label, value, unit, prev) {
   var c = chgText(value, prev);
-  return '<div class="price-card"><div class="label">' + esc(label) + '</div>' +
+  return '<button type="button" class="price-card" data-price-key="' + esc(label) + '" aria-label="' + esc(label) + ' ' + esc(value) + ' ' + esc(unit) + '. Di chuột hoặc tab để xem biểu đồ lịch sử một tháng và một năm"><span class="label">' + esc(label) + '</span>' +
     '<div class="value">' + esc(value) + ' <span class="sub">' + esc(unit) + '</span></div>' +
-    '<div class="sub">' + (prev == null ? 'Chưa có phiên trước' : 'So với phiên trước: <span class="chg ' + c.cls + '">' + esc(c.text) + '</span>') + '</div></div>';
+    '<span class="sub">' + (prev == null ? 'Chưa có phiên trước' : 'So với phiên trước: <span class="chg ' + c.cls + '">' + esc(c.text) + '</span>') + '</span></button>';
 }
 
 function renderPriceTable(day) {
@@ -216,6 +218,57 @@ function renderPriceTable(day) {
   html += priceRow('VN-Index', fmtNum(s.vnIndex, 2), 'điểm', p ? p.vnIndex : null);
   html += priceRow('VN100', fmtNum(s.vn100, 2), 'điểm', p ? p.vn100 : null);
   $('priceTable').innerHTML = html;
+  bindPriceCharts();
+}
+
+function bindPriceCharts() {
+  var popover = $('priceChartPopover');
+  var periodOptions = [
+    { key: '1m', label: '1 tháng', days: 31 },
+    { key: '1y', label: '1 năm', days: 366 }
+  ];
+  $('priceTable').querySelectorAll('.price-card').forEach(function (card) {
+    function show() {
+      var key = card.getAttribute('data-price-key');
+      var samples = state.dayOrder.slice().reverse().map(function (date) {
+        var day = state.days[date], snapshot = day && day.snapshot;
+        var metric = snapshot && (snapshot[key] != null ? snapshot[key] : key === 'Vàng thế giới' ? snapshot.goldWorld : key === 'VN-Index' ? snapshot.vnIndex : key === 'VN100' ? snapshot.vn100 : null);
+        return metric == null || !Number.isFinite(Number(metric)) ? null : { date: date, value: Number(metric) };
+      }).filter(Boolean);
+      var now = new Date();
+      var series = periodOptions.map(function (period) {
+        var latest = samples.length ? new Date(samples[samples.length - 1].date + 'T00:00:00Z') : new Date();
+        var cutoffDate = new Date(latest);
+        cutoffDate.setUTCDate(cutoffDate.getUTCDate() - period.days);
+        var cutoff = cutoffDate.toISOString().slice(0, 10);
+        return { label: period.label, points: samples.filter(function (item) { return item.date >= cutoff; }) };
+      });
+      popover.innerHTML = '<strong>' + esc(key) + '</strong><div class="price-chart-periods">' + series.map(function (item) {
+        if (item.points.length < 2) return '<section><h4>' + item.label + '</h4><p class="sub">Chưa đủ dữ liệu lịch sử.</p></section>';
+        var values = item.points.map(function (point) { return point.value; });
+        var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+        var range = max - min || 1;
+        var points = values.map(function (value, index) { return (index / (values.length - 1) * 280) + ',' + (54 - (value - min) / range * 48); }).join(' ');
+        return '<section><h4>' + item.label + '</h4><svg viewBox="0 0 280 60" role="img" aria-label="' + esc(item.label) + ', ' + item.points.length + ' quan sát"><polyline points="' + points + '" fill="none" stroke="#9b1c1f" stroke-width="2"/></svg><p>' + fmtDate(item.points[0].date) + ' – ' + fmtDate(item.points[item.points.length - 1].date) + '</p></section>';
+      }).join('') + '</div>';
+      var rect = card.getBoundingClientRect();
+      popover.style.left = Math.max(12, Math.min(rect.left, window.innerWidth - Math.min(390, window.innerWidth - 24) - 12)) + 'px';
+      popover.style.top = Math.min(window.innerHeight - 240, rect.bottom + 8) + 'px';
+      popover.classList.add('visible');
+      popover.setAttribute('aria-hidden', 'false');
+    }
+    card.addEventListener('mouseenter', show);
+    card.addEventListener('focus', show);
+    card.addEventListener('mouseleave', function () { if (!popover.matches(':hover')) hidePriceChart(); });
+    card.addEventListener('blur', hidePriceChart);
+  });
+  popover.addEventListener('mouseleave', hidePriceChart);
+  popover.addEventListener('mouseenter', function () { popover.classList.add('visible'); });
+}
+
+function hidePriceChart() {
+  var popover = $('priceChartPopover');
+  if (popover) { popover.classList.remove('visible'); popover.setAttribute('aria-hidden', 'true'); }
 }
 
 function articleMatches(a) {
@@ -350,7 +403,14 @@ function openStocks() {
 function rangeBars() {
   var data = state.stocks[state.currentCode];
   if (!data) return [];
-  var n = RANGES.filter(function (r) { return r.key === state.currentRange; })[0].n;
+  var selectedRange = RANGES.filter(function (r) { return r.key === state.currentRange; })[0];
+  var n = selectedRange ? selectedRange.n : 130;
+  if (state.currentRange === '1y' || state.currentRange === '6m') {
+    var lastDate = new Date(data.bars[data.bars.length - 1].date + 'T00:00:00Z');
+    var cutoff = new Date(lastDate);
+    cutoff.setUTCMonth(cutoff.getUTCMonth() - (state.currentRange === '1y' ? 12 : 6));
+    return data.bars.filter(function (bar) { return new Date(bar.date + 'T00:00:00Z') >= cutoff; });
+  }
   return data.bars.slice(-n);
 }
 
