@@ -84,7 +84,7 @@ ngày — hashtag**.
    hàng ngày” với trang chủ mở bản tin mới nhất, lối tra cứu theo ngày và bộ
    lọc chủ đề. Nếu đã có, dùng lại không gian và các mục hiện hữu.
 2. Dùng ngày Việt Nam (UTC+7) để tìm hoặc tạo một mục duy nhất cho ngày
-   đang cập nhật. Xếp tin theo 5 chủ đề ở §1, giữ ngày xảy ra và liên kết
+   đang cập nhật. Xếp tin theo các chủ đề ở §1, giữ ngày xảy ra và liên kết
    nguồn trên từng tin. Liên kết mục ngày từ trang chủ và mục lưu trữ.
 3. Khi chạy lại hoặc tiếp tục sau gián đoạn, đọc mục ngày trước khi ghi.
    Tin đã có cùng sự kiện và diễn biến thì dùng lại mục cũ, kể cả khi báo
