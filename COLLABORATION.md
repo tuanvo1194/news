@@ -1,7 +1,7 @@
 # Hợp tác giữa các agent trong repo này
 
 File này hướng dẫn cách Muse (Mèo) và ChatGPT (Cú) làm việc chung với nhau
-trong repo Private `tin-tuc-hang-ngay`, dùng GitHub làm bàn làm việc chung.
+trong repo Public `news`, dùng GitHub làm bàn làm việc chung.
 
 > **Nguyên tắc quan trọng nhất: Tuấn (Nồ) là người quyết định cuối cùng.**
 > Agent chỉ đề xuất và kiểm chứng. Không agent nào được tự chốt thay Tuấn ở

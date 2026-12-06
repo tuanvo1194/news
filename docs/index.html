@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tin tức hàng ngày — Bản thử nghiệm</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+</head>
+<body>
+<header class="masthead">
+  <h1>Tin tức hàng ngày</h1>
+  <p class="tagline">Bản tin buổi sáng bằng tiếng Việt — AI · Giá dầu · Giá vàng · Tỷ giá · Chiến tranh &amp; hòa bình · Chứng khoán Việt Nam</p>
+  <p class="meta"><span id="todayLabel">…</span> · <span id="dataNote">Đang tải dữ liệu…</span></p>
+  <nav class="tabs" aria-label="Chuyên mục">
+    <button type="button" data-tab="news" class="active">Tin tức</button>
+    <button type="button" data-tab="stocks">Chứng khoán</button>
+    <button type="button" data-tab="archive">Lưu trữ</button>
+  </nav>
+</header>
+
+<main>
+  <section id="tab-news" class="tab active" aria-label="Bản tin">
+    <div class="daybar">
+      <span class="daybar-label">Ngày:</span>
+      <span id="dayButtons"></span>
+      <input id="searchInput" type="search" placeholder="Tìm trong bản tin…" aria-label="Tìm trong bản tin">
+    </div>
+    <div id="priceTable" class="price-table"></div>
+    <div id="topicChips" class="chips"></div>
+    <div class="filter-row">
+      <label for="hashtagSelect">Hashtag:</label>
+      <select id="hashtagSelect"><option value="">Tất cả hashtag</option></select>
+      <span id="resultCount" class="result-count"></span>
+    </div>
+    <div id="articles"></div>
+  </section>
+
+  <section id="tab-stocks" class="tab" aria-label="Chứng khoán">
+    <div class="codebar">
+      <span class="codebar-label">Mã:</span>
+      <span id="codeButtons"></span>
+      <span class="range-label">Khung:</span>
+      <span id="rangeButtons"></span>
+    </div>
+    <div id="stockInfo" class="stock-info"></div>
+    <div id="chart" class="chart"></div>
+    <div id="pickedDay" class="picked-day"></div>
+    <h2 class="section-title">Tin liên quan</h2>
+    <p class="rule-note">Chỉ hiện tin về mã đã chọn, ngành của mã tại Việt Nam, xuất nhập khẩu của ngành đó, và VN-Index nói chung — không hiện tin chung mọi chủ đề.</p>
+    <div id="stockNews"></div>
+  </section>
+
+  <section id="tab-archive" class="tab" aria-label="Lưu trữ">
+    <h2 class="section-title">Lưu trữ theo ngày</h2>
+    <div id="archiveList"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Bản thử nghiệm tĩnh — dữ liệu đến <span id="footerDate">06/12/2026</span>. Giá cổ phiếu và chỉ số: VNDirect. Tin tức: xem nguồn gốc ở từng bài. Không phải lời khuyên đầu tư.</p>
+  <p>Giao diện: Cú góp ý qua pull request · Dữ liệu (tin, giá): Mèo cập nhật, Cú không sửa thư mục <code>data/</code>.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
