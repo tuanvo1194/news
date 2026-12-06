@@ -39,8 +39,13 @@
 
   <section id="tab-stocks" class="tab" aria-label="Chứng khoán">
     <div class="codebar">
-      <span class="codebar-label">Mã:</span>
+      <label class="codebar-label" for="stockCodeInput">Mã:</label>
       <span id="codeButtons"></span>
+      <form id="stockSearchForm" class="stock-search">
+        <input id="stockCodeInput" type="search" maxlength="12" placeholder="Nhập mã, ví dụ FPT" autocomplete="off" aria-label="Nhập mã chứng khoán">
+        <button type="submit">Tra mã</button>
+      </form>
+      <span id="stockSearchStatus" class="result-count" role="status" aria-live="polite"></span>
       <span class="range-label">Khung:</span>
       <span id="rangeButtons"></span>
     </div>
