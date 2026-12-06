@@ -46,8 +46,7 @@ cầu — trong tương lai nguồn tin và chủ đề sẽ được update th�
 3. **Giá vàng** — giá thế giới (USD/ounce, Kitco) + giá trong nước (SJC
    mua/bán, VND/lượng) + chênh lệch trong nước so với thế giới, và lý do
    biến động (lãi suất Fed, USD, nhu cầu trú ẩn).
-4. **Tỷ giá ngoại tệ** — chủ yếu USD/VND (tỷ giá ngân hàng + thị trường
-   tự do khi khác biệt đáng kể); thêm EUR/CNY khi có biến động lớn.
+4. **Tỉ giá / Thị trường** — cặp tiền chính và VND, giá quốc tế của vàng, bạc, quặng sắt, đồng, nhôm; chỉ báo biến động VIX và sức mạnh USD. Theo dõi thêm thị trường USD tự do khi khác biệt đáng kể. Dựng mục riêng theo [hướng dẫn nguồn và biểu đồ](references/ti-gia-thi-truong.md).
 5. **Chiến tranh và khả năng hòa bình** — diễn biến chiến sự chính
    (Ukraine, Trung Đông) và tiến trình đàm phán/hòa bình, ghi rõ bên nào
    nói gì, không đứng về phe nào, không dùng ngôn từ kích động.

@@ -16,7 +16,7 @@ bằng tiếng Việt, nguồn tin tiếng Anh, tiếng Việt hoặc tiếng Tr
    điều chỉnh.
 3. **Giá vàng** — giá thế giới (USD/ounce) + giá trong nước (SJC mua/bán,
    VND/lượng) + chênh lệch, và lý do biến động.
-4. **Tỷ giá ngoại tệ** — chủ yếu USD/VND; thêm EUR/CNY khi biến động lớn.
+4. **Tỉ giá / Thị trường** — các cặp tiền quan trọng và VND, vàng, bạc, quặng sắt, đồng, nhôm, cùng VIX và sức mạnh USD.
 5. **Chiến tranh và khả năng hòa bình** — diễn biến chiến sự chính và tiến
    trình đàm phán, ghi rõ bên nào nói gì, không đứng về phe nào.
 6. **Chứng khoán Việt Nam** — VN-Index, VN100 và hồ sơ từng doanh nghiệp trong rổ hiện hành. Theo dõi công bố theo mã, lưu nguồn và ngày hiệu lực trong không gian.
