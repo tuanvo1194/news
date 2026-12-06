@@ -1,24 +1,26 @@
 'use strict';
 
 var TOPICS = [
-  { key: 'ai', label: 'S? ph�t tri?n AI' },
-  { key: 'oil', label: 'Gi� d?u' },
-  { key: 'gold', label: 'Gi� v�ng' },
-  { key: 'fx', label: 'T? gi� ngo?i t?' },
-  { key: 'war', label: 'Chi?n tranh & h�a b�nh' },
-  { key: 'stocks', label: 'Ch?ng kho�n Vi?t Nam' }
+  { key: 'ai', label: 'Sự phát triển AI' },
+  { key: 'oil', label: 'Giá dầu' },
+  { key: 'gold', label: 'Giá vàng' },
+  { key: 'fx', label: 'Tỷ giá ngoại tệ' },
+  { key: 'war', label: 'Chiến tranh & hòa bình' },
+  { key: 'stocks', label: 'Chứng khoán Việt Nam' }
 ];
 
 var CODES = {
-  HPG: { file: 'stocks-hpg.json', label: 'HPG', name: 'T?p do�n H�a Ph�t', sector: 'Th�p & kim lo?i', unit: 'ngh�n d?ng/c? phi?u' },
-  VNINDEX: { file: 'stocks-vnindex.json', label: 'VN-Index', name: 'VN-Index', sector: null, unit: 'di?m' },
-  VN100: { file: 'stocks-vn100.json', label: 'VN100', name: 'VN100', sector: null, unit: 'di?m' }
+  HPG: { file: 'stocks-hpg.json', label: 'HPG', name: 'Tập đoàn Hòa Phát', sector: 'Thép & kim loại', unit: 'nghìn đồng/cổ phiếu' },
+  VNINDEX: { file: 'stocks-vnindex.json', label: 'VN-Index', name: 'VN-Index', sector: null, unit: 'điểm' },
+  VN100: { file: 'stocks-vn100.json', label: 'VN100', name: 'VN100', sector: null, unit: 'điểm' }
 };
 
 var RANGES = [
-  { key: 'all', label: 'T?t c?', n: 130 },
-  { key: '3m', label: '3 th�ng', n: 66 },
-  { key: '1m', label: '1 th�ng', n: 22 }
+  { key: 'all', label: 'Tất cả', n: 130 },
+  { key: '1y', label: '1 năm', n: 260 },
+  { key: '6m', label: '6 tháng', n: 130 },
+  { key: '3m', label: '3 tháng', n: 66 },
+  { key: '1m', label: '1 tháng', n: 22 }
 ];
 
 var state = {
@@ -29,7 +31,7 @@ var state = {
   chart: null, chartBars: [], pickedIndex: -1
 };
 
-var WEEKDAYS = ['Ch? Nh?t', 'Th? Hai', 'Th? Ba', 'Th? Tu', 'Th? Nam', 'Th? S�u', 'Th? B?y'];
+var WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
 function $(id) { return document.getElementById(id); }
 function esc(s) {
@@ -47,37 +49,28 @@ function weekday(iso) {
   return WEEKDAYS[new Date(iso + 'T00:00:00Z').getUTCDay()];
 }
 function fmtVol(v) {
-  if (v >= 1000000) return fmtNum(v / 1000000, 1) + ' tri?u';
-  if (v >= 1000) return fmtNum(v / 1000, 1) + ' ngh�n';
+  if (v >= 1000000) return fmtNum(v / 1000000, 1) + ' triệu';
+  if (v >= 1000) return fmtNum(v / 1000, 1) + ' nghìn';
   return fmtInt(v);
 }
 function chgText(cur, prev) {
-  if (prev == null || prev === 0) return { text: '-', cls: '' };
+  if (prev == null || prev === 0) return { text: '—', cls: '' };
   var d = (cur - prev) / prev * 100;
-  var sign = d > 0 ? '' : d < 0 ? '' : '';
+  var sign = d > 0 ? '▲' : d < 0 ? '▼' : '•';
   return { text: sign + ' ' + fmtNum(Math.abs(d), 2) + '%', cls: d > 0 ? 'up' : d < 0 ? 'down' : '' };
 }
 
 function loadJSON(path) {
   return fetch(path).then(function (r) {
-    if (!r.ok) throw new Error('Kh�ng t?i du?c ' + path);
+    if (!r.ok) throw new Error('Không tải được ' + path);
     return r.json();
   });
 }
 
-/* ---------- Kh?i d?ng ---------- */
+/* ---------- Khởi động ---------- */
 
 function init() {
-  $('stockSearchForm').addEventListener('submit', function (event) {
-    event.preventDefault();
-    searchStockCode();
-  });
-  $('stockCodeInput').addEventListener('keydown', function (event) {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      searchStockCode();
-    }
-  });
+  $('stockSearchForm').addEventListener('submit', function (event) { event.preventDefault(); searchStockCode(); });
   document.querySelectorAll('.tabs button').forEach(function (b) {
     b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
   });
@@ -110,8 +103,8 @@ function init() {
     return Promise.all(days.map(function (d) { return loadJSON('data/day-' + d + '.json'); }));
   }).then(function (dayData) {
     dayData.forEach(function (d) { state.days[d.date] = d; });
-    $('dataNote').textContent = 'D? li?u d?n ' + fmtDate(state.currentDay) + ' � ' +
-      state.status.totalArticles + ' tin � ' + state.dayOrder.length + ' ng�y';
+    $('dataNote').textContent = 'Dữ liệu đến ' + fmtDate(state.currentDay) + ' · ' +
+      state.status.totalArticles + ' tin · ' + state.dayOrder.length + ' ngày';
     $('todayLabel').textContent = weekday(state.currentDay) + ', ' + fmtDate(state.currentDay);
     $('footerDate').textContent = fmtDate(state.currentDay);
     buildDayButtons();
@@ -124,8 +117,8 @@ function init() {
     var hash = (location.hash || '').replace('#', '');
     if (hash === 'stocks' || hash === 'archive') switchTab(hash);
   }).catch(function (err) {
-    $('dataNote').textContent = 'Kh�ng t?i du?c d? li?u.';
-    $('articles').innerHTML = '<p class="empty">Kh�ng t?i du?c d? li?u tin t?c. H�y m? trang qua m�y ch? web (v� d?: <code>python3 -m http.server</code>) ho?c qua GitHub Pages, v� tr�nh duy?t ch?n d?c file JSON khi m? tr?c ti?p b?ng file://.</p>';
+    $('dataNote').textContent = 'Không tải được dữ liệu.';
+    $('articles').innerHTML = '<p class="empty">Không tải được dữ liệu tin tức. Hãy mở trang qua máy chủ web (ví dụ: <code>python3 -m http.server</code>) hoặc qua GitHub Pages, vì trình duyệt chặn đọc file JSON khi mở trực tiếp bằng file://.</p>';
     console.error(err);
   });
 }
@@ -142,7 +135,7 @@ function switchTab(name) {
   if (name === 'stocks' && state.chart) setTimeout(function () { state.chart.resize(); }, 50);
 }
 
-/* ---------- Tab Tin t?c ---------- */
+/* ---------- Tab Tin tức ---------- */
 
 function buildDayButtons() {
   var box = $('dayButtons');
@@ -173,7 +166,7 @@ function buildTopicChips() {
   box.innerHTML = '';
   var all = document.createElement('button');
   all.type = 'button';
-  all.textContent = 'T?t c? (' + (day ? day.articles.length : 0) + ')';
+  all.textContent = 'Tất cả (' + (day ? day.articles.length : 0) + ')';
   if (state.currentTopic === 'all') all.classList.add('active');
   all.addEventListener('click', function () { state.currentTopic = 'all'; buildTopicChips(); renderArticles(); });
   box.appendChild(all);
@@ -210,21 +203,21 @@ function priceRow(label, value, unit, prev) {
   var c = chgText(value, prev);
   return '<div class="price-card"><div class="label">' + esc(label) + '</div>' +
     '<div class="value">' + esc(value) + ' <span class="sub">' + esc(unit) + '</span></div>' +
-    '<div class="sub">' + (prev == null ? 'Chua c� phi�n tru?c' : 'So v?i phi�n tru?c: <span class="chg ' + c.cls + '">' + esc(c.text) + '</span>') + '</div></div>';
+    '<div class="sub">' + (prev == null ? 'Chưa có phiên trước' : 'So với phiên trước: <span class="chg ' + c.cls + '">' + esc(c.text) + '</span>') + '</div></div>';
 }
 
 function renderPriceTable(day) {
   var s = day.snapshot, p = day.prevSnapshot;
   var html = '';
-  html += priceRow('D?u Brent', fmtNum(s.brent, 2), 'USD/th�ng', p ? p.brent : null);
-  html += priceRow('D?u WTI', fmtNum(s.wti, 2), 'USD/th�ng', p ? p.wti : null);
-  html += priceRow('V�ng th? gi?i', fmtNum(s.goldWorld, 1), 'USD/ounce', p ? p.goldWorld : null);
-  html += priceRow('V�ng SJC mua v�o', fmtNum(s.sjcBuy, 0), 'tri?u d/lu?ng', p ? p.sjcBuy : null);
-  html += priceRow('V�ng SJC b�n ra', fmtNum(s.sjcSell, 0), 'tri?u d/lu?ng', p ? p.sjcSell : null);
-  html += priceRow('USD mua v�o', fmtInt(s.usdBuy), 'd?ng', p ? p.usdBuy : null);
-  html += priceRow('USD b�n ra', fmtInt(s.usdSell), 'd?ng', p ? p.usdSell : null);
-  html += priceRow('VN-Index', fmtNum(s.vnIndex, 2), 'di?m', p ? p.vnIndex : null);
-  html += priceRow('VN100', fmtNum(s.vn100, 2), 'di?m', p ? p.vn100 : null);
+  html += priceRow('Dầu Brent', fmtNum(s.brent, 2), 'USD/thùng', p ? p.brent : null);
+  html += priceRow('Dầu WTI', fmtNum(s.wti, 2), 'USD/thùng', p ? p.wti : null);
+  html += priceRow('Vàng thế giới', fmtNum(s.goldWorld, 1), 'USD/ounce', p ? p.goldWorld : null);
+  html += priceRow('Vàng SJC mua vào', fmtNum(s.sjcBuy, 0), 'triệu đ/lượng', p ? p.sjcBuy : null);
+  html += priceRow('Vàng SJC bán ra', fmtNum(s.sjcSell, 0), 'triệu đ/lượng', p ? p.sjcSell : null);
+  html += priceRow('USD mua vào', fmtInt(s.usdBuy), 'đồng', p ? p.usdBuy : null);
+  html += priceRow('USD bán ra', fmtInt(s.usdSell), 'đồng', p ? p.usdSell : null);
+  html += priceRow('VN-Index', fmtNum(s.vnIndex, 2), 'điểm', p ? p.vnIndex : null);
+  html += priceRow('VN100', fmtNum(s.vn100, 2), 'điểm', p ? p.vn100 : null);
   $('priceTable').innerHTML = html;
 }
 
@@ -244,10 +237,10 @@ function articleCard(a) {
   }).join('');
   var html = '<article class="article"><h3>' + esc(a.title) + '</h3>' +
     '<p>' + esc(a.summary) + '</p>';
-  if (a.why) html += '<p class="why"><strong>V� sao quan tr?ng:</strong> ' + esc(a.why) + '</p>';
-  if (a.keyFigures) html += '<p class="figures"><strong>S? li?u ch�nh:</strong> ' + esc(a.keyFigures) + '</p>';
-  html += '<p class="meta">Ngu?n: <a href="' + esc(a.sourceUrl) + '" target="_blank" rel="noopener">' + esc(a.sourceName) + '</a>' +
-    ' � Ng�y dang ' + fmtDate(a.date) + '</p><div>' + tags + '</div></article>';
+  if (a.why) html += '<p class="why"><strong>Vì sao quan trọng:</strong> ' + esc(a.why) + '</p>';
+  if (a.keyFigures) html += '<p class="figures"><strong>Số liệu chính:</strong> ' + esc(a.keyFigures) + '</p>';
+  html += '<p class="meta">Nguồn: <a href="' + esc(a.sourceUrl) + '" target="_blank" rel="noopener">' + esc(a.sourceName) + '</a>' +
+    ' · Ngày đăng ' + fmtDate(a.date) + '</p><div>' + tags + '</div></article>';
   return html;
 }
 
@@ -255,7 +248,7 @@ function renderArticles() {
   var day = state.days[state.currentDay];
   if (!day) return;
   var list = day.articles.filter(articleMatches);
-  $('resultCount').textContent = 'Hi?n th? ' + list.length + ' / ' + day.articles.length + ' tin ng�y ' + fmtDate(day.date);
+  $('resultCount').textContent = 'Hiển thị ' + list.length + ' / ' + day.articles.length + ' tin ngày ' + fmtDate(day.date);
   var html = '';
   TOPICS.forEach(function (t) {
     var group = list.filter(function (a) { return a.topic === t.key; });
@@ -264,7 +257,7 @@ function renderArticles() {
     group.forEach(function (a) { html += articleCard(a); });
     html += '</div>';
   });
-  if (!list.length) html = '<p class="empty">Kh�ng c� tin n�o kh?p v?i b? l?c hi?n t?i.</p>';
+  if (!list.length) html = '<p class="empty">Không có tin nào khớp với bộ lọc hiện tại.</p>';
   $('articles').innerHTML = html;
   $('articles').querySelectorAll('.tag').forEach(function (el) {
     el.addEventListener('click', function () {
@@ -275,7 +268,7 @@ function renderArticles() {
   });
 }
 
-/* ---------- Tab Luu tr? ---------- */
+/* ---------- Tab Lưu trữ ---------- */
 
 function renderArchive() {
   var html = '';
@@ -283,7 +276,7 @@ function renderArchive() {
     var day = state.days[d];
     var n = day ? day.articles.length : 0;
     html += '<div class="archive-day" data-date="' + d + '"><span>' + weekday(d) + ', ' + fmtDate(d) +
-      '</span><span>' + n + ' tin � Xem </span></div>';
+      '</span><span>' + n + ' tin · Xem →</span></div>';
   });
   $('archiveList').innerHTML = html;
   $('archiveList').querySelectorAll('.archive-day').forEach(function (el) {
@@ -301,7 +294,7 @@ function renderArchive() {
   });
 }
 
-/* ---------- Tab Ch?ng kho�n ---------- */
+/* ---------- Tab Chứng khoán ---------- */
 
 function buildCodeButtons() {
   var box = $('codeButtons');
@@ -379,66 +372,15 @@ function openStocks() {
     renderStockNews();
     return;
   }
-  $('stockInfo').textContent = 'Dang t?i d? li?u ' + cfg.label + '.';
+  $('stockInfo').textContent = 'Đang tải dữ liệu ' + cfg.label + '…';
   loadJSON('data/' + cfg.file).then(function (data) {
     state.stocks[state.currentCode] = data;
     renderStockInfo();
     renderChart();
     renderStockNews();
   }).catch(function (err) {
-    $('stockInfo').textContent = 'Kh�ng t?i du?c d? li?u ' + cfg.label + '.';
+    $('stockInfo').textContent = 'Không tải được dữ liệu ' + cfg.label + '.';
     console.error(err);
-  });
-}
-
-function searchStockCode() {
-  var code = $('stockCodeInput').value.trim().toUpperCase();
-  if (!/^[A-Z0-9]{2,12}$/.test(code)) {
-    $('stockSearchStatus').textContent = 'Nh?p m� g?m 2-12 ch? c�i ho?c ch? s?.';
-    return;
-  }
-
-  var known = CODES[code];
-  var cfg = known || {
-    file: 'stocks-' + code.toLowerCase() + '.json',
-    label: code,
-    name: code,
-    sector: null,
-    unit: 'd?ng/c? phi?u'
-  };
-  CODES[code] = cfg;
-  state.currentCode = code;
-  state.stockRequest += 1;
-  var request = state.stockRequest;
-  $('stockSearchStatus').textContent = 'Dang t�m d? li?u ' + code + '.';
-  buildCodeButtons();
-
-  if (state.stocks[code]) {
-    $('stockSearchStatus').textContent = 'D� t?i bi?u d? ' + code + '.';
-    renderStockInfo();
-    renderChart();
-    renderStockNews();
-    return;
-  }
-  $('stockInfo').textContent = 'Dang t?i d? li?u ' + code + '.';
-  $('chart').innerHTML = '';
-  loadJSON('data/' + cfg.file).then(function (data) {
-    if (request !== state.stockRequest) return;
-    if (!data || !Array.isArray(data.bars) || !data.bars.length) throw new Error('No bars');
-    state.stocks[code] = data;
-    $('stockSearchStatus').textContent = 'D� t?i bi?u d? ' + code + '.';
-    renderStockInfo();
-    renderChart();
-    renderStockNews();
-  }).catch(function () {
-    if (request !== state.stockRequest) return;
-    delete CODES[code];
-    state.currentCode = 'HPG';
-    buildCodeButtons();
-    $('stockSearchStatus').textContent = 'Chua c� d? li?u l?ch s? cho m� ' + code + ' trong trang.';
-    $('stockInfo').textContent = 'Kh�ng t�m th?y d? li?u ' + code + '.';
-    $('chart').innerHTML = '<p class="empty">Chua c� d? li?u bi?u d? cho m� ' + esc(code) + '.</p>';
-    $('stockNews').innerHTML = '';
   });
 }
 
@@ -446,6 +388,12 @@ function rangeBars() {
   var data = state.stocks[state.currentCode];
   if (!data) return [];
   var n = RANGES.filter(function (r) { return r.key === state.currentRange; })[0].n;
+  if (state.currentRange === '1y' || state.currentRange === '6m') {
+    var lastDate = new Date(data.bars[data.bars.length - 1].date + 'T00:00:00Z');
+    var cutoff = new Date(lastDate);
+    cutoff.setUTCMonth(cutoff.getUTCMonth() - (state.currentRange === '1y' ? 12 : 6));
+    return data.bars.filter(function (bar) { return new Date(bar.date + 'T00:00:00Z') >= cutoff; });
+  }
   return data.bars.slice(-n);
 }
 
@@ -455,28 +403,28 @@ function renderStockInfo() {
   if (!data) return;
   var last = data.bars[data.bars.length - 1];
   var first = data.bars[0];
-  $('stockInfo').innerHTML = '<strong>' + esc(cfg.label) + '</strong> - ' + esc(cfg.name) +
-    (cfg.sector ? ' � Ng�nh: ' + esc(cfg.sector) : '') +
-    ' � Don v?: ' + esc(data.unit || cfg.unit) +
-    ' � Ngu?n: ' + esc(data.source || 'VNDirect') +
-    '<br>' + data.bars.length + ' phi�n, t? ' + fmtDate(first.date) + ' d?n ' + fmtDate(last.date) +
-    ' � D�ng c?a g?n nh?t: <strong>' + fmtNum(last.close, 2) + '</strong> (' + fmtDate(last.date) + ')';
+  $('stockInfo').innerHTML = '<strong>' + esc(cfg.label) + '</strong> — ' + esc(cfg.name) +
+    (cfg.sector ? ' · Ngành: ' + esc(cfg.sector) : '') +
+    ' · Đơn vị: ' + esc(data.unit || cfg.unit) +
+    ' · Nguồn: ' + esc(data.source || 'VNDirect') +
+    '<br>' + data.bars.length + ' phiên, từ ' + fmtDate(first.date) + ' đến ' + fmtDate(last.date) +
+    ' · Đóng cửa gần nhất: <strong>' + fmtNum(last.close, 2) + '</strong> (' + fmtDate(last.date) + ')';
 }
 
 function renderChart() {
   var bars = rangeBars();
   state.chartBars = bars;
   var box = $('chart');
-  if (!bars.length) { box.innerHTML = '<p class="empty">Chua c� d? li?u gi�.</p>'; return; }
+  if (!bars.length) { box.innerHTML = '<p class="empty">Chưa có dữ liệu giá.</p>'; return; }
   if (typeof echarts === 'undefined') {
-    box.innerHTML = '<p class="empty">Kh�ng t?i du?c thu vi?n bi?u d? ECharts - c?n m?ng d? t?i t? CDN.</p>';
+    box.innerHTML = '<p class="empty">Không tải được thư viện biểu đồ ECharts — cần mạng để tải từ CDN.</p>';
     showPicked(bars.length - 1);
     return;
   }
   try {
     if (!state.chart) state.chart = echarts.init(box);
   } catch (err) {
-    box.innerHTML = '<p class="empty">Kh�ng v? du?c bi?u d? (tr�nh duy?t kh�ng h? tr? canvas).</p>';
+    box.innerHTML = '<p class="empty">Không vẽ được biểu đồ (trình duyệt không hỗ trợ canvas).</p>';
     showPicked(bars.length - 1);
     return;
   }
@@ -499,11 +447,11 @@ function renderChart() {
         var i = params[0].dataIndex;
         var b = bars[i];
         var prev = i > 0 ? bars[i - 1] : null;
-        var c = prev ? chgText(b.close, prev.close) : { text: '-', cls: '' };
+        var c = prev ? chgText(b.close, prev.close) : { text: '—', cls: '' };
         return weekday(b.date) + ', ' + fmtDate(b.date) +
-          '<br>D�ng c?a: <strong>' + fmtNum(b.close, 2) + '</strong> ' + (c.cls ? '<span style="color:' + (c.cls === 'up' ? '#16a34a' : '#dc2626') + '">' + esc(c.text) + '</span>' : '') +
-          '<br>M?: ' + fmtNum(b.open, 2) + ' � Cao: ' + fmtNum(b.high, 2) + ' � Th?p: ' + fmtNum(b.low, 2) +
-          '<br>Kh?i lu?ng: ' + fmtVol(b.volume) + ' c? phi?u';
+          '<br>Đóng cửa: <strong>' + fmtNum(b.close, 2) + '</strong> ' + (c.cls ? '<span style="color:' + (c.cls === 'up' ? '#16a34a' : '#dc2626') + '">' + esc(c.text) + '</span>' : '') +
+          '<br>Mở: ' + fmtNum(b.open, 2) + ' · Cao: ' + fmtNum(b.high, 2) + ' · Thấp: ' + fmtNum(b.low, 2) +
+          '<br>Khối lượng: ' + fmtVol(b.volume) + ' cổ phiếu';
       }
     },
     xAxis: [
@@ -516,8 +464,8 @@ function renderChart() {
     ],
     dataZoom: [{ type: 'inside', xAxisIndex: [0, 1] }],
     series: [
-      { name: 'Gi� d�ng c?a', type: 'line', data: closes, showSymbol: false, lineStyle: { width: 2, color: '#9b1c1f' }, itemStyle: { color: '#9b1c1f' } },
-      { name: 'Kh?i lu?ng', type: 'bar', xAxisIndex: 1, yAxisIndex: 1, data: vols, barWidth: '60%' }
+      { name: 'Giá đóng cửa', type: 'line', data: closes, showSymbol: false, lineStyle: { width: 2, color: '#9b1c1f' }, itemStyle: { color: '#9b1c1f' } },
+      { name: 'Khối lượng', type: 'bar', xAxisIndex: 1, yAxisIndex: 1, data: vols, barWidth: '60%' }
     ]
   };
   state.chart.setOption(option, true);
@@ -536,25 +484,25 @@ function showPicked(i) {
   state.pickedIndex = i;
   var b = bars[i];
   var prev = i > 0 ? bars[i - 1] : null;
-  var c = prev ? chgText(b.close, prev.close) : { text: '-', cls: '' };
+  var c = prev ? chgText(b.close, prev.close) : { text: '—', cls: '' };
   $('pickedDay').innerHTML = '<span class="d">' + weekday(b.date) + ', ' + fmtDate(b.date) + '</span>' +
-    ' - D�ng c?a <strong>' + fmtNum(b.close, 2) + '</strong> ' +
+    ' — Đóng cửa <strong>' + fmtNum(b.close, 2) + '</strong> ' +
     (c.cls ? '<span class="chg ' + c.cls + '">' + esc(c.text) + '</span>' : '') +
-    ' � M? ' + fmtNum(b.open, 2) + ' � Cao ' + fmtNum(b.high, 2) + ' � Th?p ' + fmtNum(b.low, 2) +
-    ' � Kh?i lu?ng ' + fmtVol(b.volume) + ' c? phi?u';
+    ' · Mở ' + fmtNum(b.open, 2) + ' · Cao ' + fmtNum(b.high, 2) + ' · Thấp ' + fmtNum(b.low, 2) +
+    ' · Khối lượng ' + fmtVol(b.volume) + ' cổ phiếu';
 }
 
-/* L?c tin du?i bi?u d? theo d�ng quy t?c Tu?n ch?t 06/12/2026:
-   ch? tin v? ch�nh m� d�, tin v? ng�nh c?a m� t?i Vi?t Nam,
-   tin xu?t nh?p kh?u c?a ng�nh d�, v� tin VN-Index n�i chung. */
+/* Lọc tin dưới biểu đồ theo đúng quy tắc Tuấn chốt 06/12/2026:
+   chỉ tin về chính mã đó, tin về ngành của mã tại Việt Nam,
+   tin xuất nhập khẩu của ngành đó, và tin VN-Index nói chung. */
 function stockNewsMatches(a, code) {
   var text = ((a.title || '') + ' ' + (a.summary || '') + ' ' + (a.hashtags || []).join(' ')).toLowerCase();
   function has(words) { return words.some(function (w) { return text.indexOf(w) !== -1; }); }
-  var market = ['vn-index', 'vnindex', 'vn100', 'ch?ng kho�n', 'th? tru?ng ch?ng kho�n', 'hose', 's? giao d?ch'];
+  var market = ['vn-index', 'vnindex', 'vn100', 'chứng khoán', 'thị trường chứng khoán', 'hose', 'sở giao dịch'];
   if (code === 'HPG') {
-    var own = ['hpg', 'h�a ph�t', 'ho� ph�t'];
-    var sector = ['th�p', 'kim lo?i'];
-    var trade = ['xu?t kh?u', 'nh?p kh?u'];
+    var own = ['hpg', 'hòa phát', 'hoà phát'];
+    var sector = ['thép', 'kim loại'];
+    var trade = ['xuất khẩu', 'nhập khẩu'];
     return has(own) || has(sector) || (has(trade) && has(sector)) || has(market);
   }
   return has(market);
@@ -570,20 +518,20 @@ function renderStockNews() {
   all.sort(function (x, y) { return y.date.localeCompare(x.date) || y.id - x.id; });
   var kept = all.filter(function (a) { return stockNewsMatches(a, code); });
   var scope = code === 'HPG'
-    ? 'tin v? HPG, ng�nh th�p t?i Vi?t Nam, xu?t nh?p kh?u th�p, v� VN-Index'
-    : 'tin v? VN-Index / th? tru?ng ch?ng kho�n n�i chung';
-  var html = '<p class="result-count">D� l?c t? ' + all.length + ' tin trong ' + state.dayOrder.length +
-    ' ng�y (' + state.dayOrder.slice().reverse().map(fmtDate).join(' - ') + '): gi? ' + kept.length +
-    ' tin - ' + scope + '.</p>';
+    ? 'tin về HPG, ngành thép tại Việt Nam, xuất nhập khẩu thép, và VN-Index'
+    : 'tin về VN-Index / thị trường chứng khoán nói chung';
+  var html = '<p class="result-count">Đã lọc từ ' + all.length + ' tin trong ' + state.dayOrder.length +
+    ' ngày (' + state.dayOrder.slice().reverse().map(fmtDate).join(' – ') + '): giữ ' + kept.length +
+    ' tin — ' + scope + '.</p>';
   if (!kept.length) {
-    html += '<p class="empty">Chua c� tin n�o v? ' + esc(cfg.label) +
-      (cfg.sector ? ' hay ng�nh ' + esc(cfg.sector) : '') +
-      ' trong d? li?u hi?n c�. B?n tin 06/12/2026 du?c qu�t tru?c khi c� ch? d? ch?ng kho�n, n�n tin ch?ng kho�n s? xu?t hi?n t? b?n tin s�ng 07/12/2026 tr? di.</p>';
+    html += '<p class="empty">Chưa có tin nào về ' + esc(cfg.label) +
+      (cfg.sector ? ' hay ngành ' + esc(cfg.sector) : '') +
+      ' trong dữ liệu hiện có. Bản tin 06/12/2026 được quét trước khi có chủ đề chứng khoán, nên tin chứng khoán sẽ xuất hiện từ bản tin sáng 07/12/2026 trở đi.</p>';
   } else {
     var byDate = {};
     kept.forEach(function (a) { (byDate[a.date] = byDate[a.date] || []).push(a); });
     Object.keys(byDate).sort().reverse().forEach(function (d) {
-      html += '<p class="news-date">Ng�y dang ' + fmtDate(d) + '</p>';
+      html += '<p class="news-date">Ngày đăng ' + fmtDate(d) + '</p>';
       byDate[d].forEach(function (a) { html += articleCard(a); });
     });
   }
@@ -591,4 +539,3 @@ function renderStockNews() {
 }
 
 document.addEventListener('DOMContentLoaded', init);
-
