@@ -129,4 +129,4 @@
 {"close":20.05,"date":"2026-12-02","high":20.35,"low":20.05,"open":20.3,"volume":7734500},
 {"close":20.1,"date":"2026-12-03","high":20.5,"low":20,"open":20.25,"volume":21814100},
 {"close":20,"date":"2026-12-04","high":20.25,"low":19.8,"open":20.1,"volume":18000200}
-],"kind":"stock","name":null,"sector":"Thép & kim loại","source":"VNDirect (dchart)","stale":false,"symbol":"HPG","unit":"nghìn đồng/cổ phiếu"}
+],"kind":"stock","name":"CTCP Tập đoàn Hòa Phát","sector":"Thép & kim loại","source":"VNDirect (dchart)","stale":false,"symbol":"HPG","unit":"nghìn đồng/cổ phiếu"}
