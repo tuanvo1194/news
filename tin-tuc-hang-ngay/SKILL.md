@@ -75,6 +75,8 @@ truyền mạng xã hội chưa kiểm chứng.
 4. **Rà soát đủ rổ.** Mỗi lần quét, lấy các công bố mới trên HOSE kể từ lần kiểm tra thành công trước và đối chiếu theo **toàn bộ mã đang có hiệu lực**. Tra tiếp theo cả mã và tên pháp lý tại IR doanh nghiệp; đối với cổ tức, quyền mua và ngày đăng ký cuối cùng, đối chiếu thông báo VSDC. Ví dụ truy vấn: `"HPG" "Hòa Phát" "báo cáo tài chính hợp nhất" [quý/năm]` hoặc `site:vsdc.vn "[mã]" "ngày đăng ký cuối cùng"`. Ưu tiên kết quả kinh doanh, cổ tức, phát hành, dự án trọng yếu, thay đổi quản trị và công bố bất thường. Đọc văn bản gốc; phân biệt kỳ báo cáo, ngày công bố, ngày hiệu lực và kế hoạch với kết quả thực hiện.
 5. **Đưa tin và tra lại.** Bản tin sáng nêu diễn biến chỉ số cùng các sự kiện doanh nghiệp đáng chú ý. Mọi sự kiện trọng yếu đã tìm thấy đều được lưu vào hồ sơ mã và liên kết về bản tin ngày qua `#VN100` và thẻ mã; dùng `#VNIndex` cho tin thị trường. Ghi số mã đã rà trên tổng số mã trong rổ, thời điểm và các mã hoặc nguồn còn thiếu để quét tiếp. Chỉ ghi “chưa thấy công bố mới” sau khi kiểm tra thành công. Khi chạy lại, đối chiếu mã, sự kiện và văn bản gốc để tránh bản trùng.
 
+6. **Dựng biểu đồ trong artifact.** Tải chuỗi VN-Index, VN100 và OHLCV cho từng mã trong rổ. Trên trang chủ hiển thị biểu đồ chỉ số và bản đồ nhiệt đúng phạm vi; trong hồ sơ liên kết biểu đồ cổ phiếu với tin theo ngày. Thực hiện theo [hướng dẫn tải dữ liệu, vẽ và kiểm tra trên Muse](references/bieu-do-chung-khoan.md).
+
 ## §3. Cách viết một tin
 
 Mỗi tin gồm: **tiêu đề ngắn — tóm tắt 2–4 câu — vì sao quan trọng (1–2
