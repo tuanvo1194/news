@@ -331,17 +331,31 @@ function buildRangeButtons() {
 }
 
 function searchStockCode() {
-  var code = $('stockCodeInput').value.trim().toUpperCase();
-  if (!/^[A-Z0-9]{2,12}$/.test(code)) { $('stockSearchStatus').textContent = 'Nhập mã gồm 2–12 chữ cái hoặc chữ số.'; return; }
-  var cfg = CODES[code] || { file: 'stocks-' + code.toLowerCase() + '.json', label: code, name: code, sector: null, unit: 'đồng/cổ phiếu' };
-  CODES[code] = cfg;
-  state.currentCode = code;
+  var input = $('stockCodeInput').value.trim().toUpperCase();
+  var match = input.match(/^(?:(HOSE|HNX|UPCOM|NASDAQ|NYSE|AMEX):)?([A-Z0-9]{2,12})$/);
+  if (!match) {
+    $('stockSearchStatus').textContent = 'Nhập mã như FPT, HNX:ABC hoặc NASDAQ:AAPL.';
+    return;
+  }
+  var exchange = match[1] || 'HOSE';
+  var ticker = match[2];
+  var code = exchange + ':' + ticker;
+  var localCode = ticker;
+  var cfg = CODES[localCode] || {
+    file: 'stocks-' + ticker.toLowerCase() + '.json',
+    label: ticker,
+    name: ticker,
+    sector: null,
+    unit: 'đồng/cổ phiếu'
+  };
+  CODES[localCode] = cfg;
+  state.currentCode = localCode;
   state.stockRequest += 1;
   var request = state.stockRequest;
   $('stockSearchStatus').textContent = 'Đang tìm dữ liệu ' + code + '…';
   buildCodeButtons();
-  if (state.stocks[code]) {
-    $('stockSearchStatus').textContent = 'Đã tải biểu đồ ' + code + '.';
+  if (state.stocks[localCode]) {
+    $('stockSearchStatus').textContent = 'Đã tải biểu đồ ' + ticker + '.';
     renderStockInfo(); renderChart(); renderStockNews(); return;
   }
   $('stockInfo').textContent = 'Đang tải dữ liệu ' + code + '…';
@@ -349,19 +363,46 @@ function searchStockCode() {
   loadJSON('data/' + cfg.file).then(function (data) {
     if (request !== state.stockRequest) return;
     if (!data || !Array.isArray(data.bars) || !data.bars.length) throw new Error('No bars');
-    state.stocks[code] = data;
-    $('stockSearchStatus').textContent = 'Đã tải biểu đồ ' + code + '.';
+    state.stocks[localCode] = data;
+    $('stockSearchStatus').textContent = 'Đã tải dữ liệu nội bộ cho ' + ticker + '.';
     renderStockInfo(); renderChart(); renderStockNews();
   }).catch(function () {
     if (request !== state.stockRequest) return;
-    delete CODES[code];
-    state.currentCode = 'HPG';
-    buildCodeButtons();
-    $('stockSearchStatus').textContent = 'Chưa có dữ liệu lịch sử cho mã ' + code + ' trong trang.';
-    $('stockInfo').textContent = 'Không tìm thấy dữ liệu ' + code + '.';
-    $('chart').innerHTML = '<p class="empty">Chưa có dữ liệu biểu đồ cho mã ' + esc(code) + '.</p>';
-    $('stockNews').innerHTML = '';
+    renderTradingViewChart(code, ticker);
+    $('stockSearchStatus').textContent = 'Đang tải biểu đồ TradingView cho ' + code + '.';
+    $('stockInfo').textContent = 'Biểu đồ trực tuyến do TradingView cung cấp. Giá có thể chậm tùy nguồn dữ liệu.';
+    $('stockNews').innerHTML = '<p class="rule-note">Mã này chưa có lịch sử nội bộ. Biểu đồ bên dưới được tải từ TradingView.</p>';
   });
+}
+
+function renderTradingViewChart(symbol, ticker) {
+  if (state.chart) {
+    state.chart.dispose();
+    state.chart = null;
+  }
+  var box = $('chart');
+  box.innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div><div class="tradingview-widget-copyright">Biểu đồ bởi <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">TradingView</a></div></div>';
+  var container = box.querySelector('.tradingview-widget-container');
+  var script = document.createElement('script');
+  script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';
+  script.async = true;
+  script.textContent = JSON.stringify({
+    autosize: true,
+    symbol: symbol,
+    interval: 'D',
+    timezone: 'Asia/Ho_Chi_Minh',
+    theme: 'light',
+    style: '1',
+    locale: 'vi_VN',
+    allow_symbol_change: true,
+    calendar: false,
+    support_host: 'https://www.tradingview.com'
+  });
+  script.onerror = function () {
+    $('stockSearchStatus').textContent = 'TradingView chưa tải được biểu đồ cho ' + symbol + '.';
+    $('stockInfo').textContent = 'Kiểm tra lại mã hoặc thử nhập đúng sàn, ví dụ HNX:' + ticker + '.';
+  };
+  container.appendChild(script);
 }
 
 function openStocks() {
