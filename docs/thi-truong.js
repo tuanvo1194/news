@@ -12,7 +12,7 @@ async function showVndRates() {
       const rate = data.rates[code];
       if (Number.isFinite(rate) && rate > 0) {
         document.getElementById('vnd-' + code).textContent =
-          (data.rates.VND / rate).toLocaleString('vi-VN', {maximumFractionDigits: 2});
+          (data.rates.VND / rate).toLocaleString('vi-VN', {maximumFractionDigits: 0});
       }
     }
     status.textContent = 'Kỳ nguồn · ' + time.toLocaleString('vi-VN', {timeZone: 'Asia/Ho_Chi_Minh'}) + ' (giờ Việt Nam)';

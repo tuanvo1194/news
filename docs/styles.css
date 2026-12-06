@@ -1,4 +1,5 @@
 :root {
+  --font-reading: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
   --ink: #1c1a17;
   --muted: #6b6560;
   --line: #e3ddd3;
@@ -17,7 +18,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-reading);
   line-height: 1.55;
 }
 
@@ -29,7 +30,7 @@ body {
 }
 
 .masthead h1 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-reading);
   font-size: 2.1rem;
   margin: 0 0 4px;
   letter-spacing: 0.5px;
@@ -144,7 +145,7 @@ main { max-width: 860px; margin: 0 auto; padding: 16px; }
 
 .topic-section { margin-bottom: 20px; }
 .topic-section > h2 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-reading);
   border-bottom: 2px solid var(--accent);
   padding-bottom: 4px;
   font-size: 1.3rem;
@@ -179,7 +180,7 @@ main { max-width: 860px; margin: 0 auto; padding: 16px; }
 }
 
 .section-title {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-reading);
   font-size: 1.3rem;
   border-bottom: 2px solid var(--accent);
   padding-bottom: 4px;
@@ -243,7 +244,7 @@ footer code { background: var(--chip); padding: 1px 5px; border-radius: 4px; }
 }
 
 .masthead { padding-top: clamp(1.5rem, 4vw, 3.5rem); border-top: 5px solid var(--accent); }
-.masthead h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.1; letter-spacing: -.035em; }
+.masthead h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.25; letter-spacing: -.025em; }
 .tagline { margin: .75rem auto; max-width: 65ch; }
 .tabs { margin-top: 1.25rem; flex-wrap: wrap; }
 .tabs a, .tabs button {
@@ -257,11 +258,11 @@ footer code { background: var(--chip); padding: 1px 5px; border-radius: 4px; }
 main, footer { max-width: 1000px; }
 main { padding: clamp(1rem, 3vw, 2rem); }
 .article { padding: clamp(1rem, 2.4vw, 1.65rem); margin-block: .8rem; }
-.article h3 { font: 700 clamp(1.2rem, 2.2vw, 1.55rem)/1.32 Georgia, serif; }
+.article h3 { font: 700 clamp(1.2rem, 2.2vw, 1.55rem)/1.32 var(--font-reading); }
 .article p { max-width: 78ch; margin-block: .55rem; }
 .topic-section { margin-block: 2rem; }
-.topic-section > h2, .section-title, .market h3 { font: 700 clamp(1.4rem, 2.5vw, 1.85rem)/1.3 Georgia, serif; }
-.market h2 { font: 700 clamp(1.9rem, 4vw, 2.7rem)/1.15 Georgia, serif; margin: 0; }
+.topic-section > h2, .section-title, .market h3 { font: 700 clamp(1.4rem, 2.5vw, 1.85rem)/1.3 var(--font-reading); }
+.market h2 { font: 700 clamp(1.9rem, 4vw, 2.7rem)/1.15 var(--font-reading); margin: 0; }
 .market section { margin-block: 2.25rem; }
 .market h3 { margin: 0; border-bottom: 2px solid var(--accent); padding-bottom: .45rem; }
 .market a { color: var(--accent); text-underline-offset: .18em; }
@@ -287,3 +288,4 @@ main { padding: clamp(1rem, 3vw, 2rem); }
   .filter-row select { max-width: 100%; }
   .price-table { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
+button, input, select { font-family: inherit; }
