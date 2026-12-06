@@ -6,7 +6,7 @@ bằng tiếng Việt, nguồn tin tiếng Anh, tiếng Việt hoặc tiếng Tr
 > **Trạng thái: Private.** Repo này chỉ Tuấn xem được, cho đến khi Tuấn yêu
 > cầu đổi sang Public. Đừng đổi trạng thái repo khi chưa được Tuấn đồng ý.
 
-## 5 chủ đề (Tuấn chốt 06/12/2026)
+## 6 chủ đề (Tuấn chốt 06/12/2026)
 
 1. **Sự phát triển AI** — mô hình mới, chính sách/quản lý AI, an toàn AI,
    chip và hạ tầng tính toán, ứng dụng lớn.
@@ -19,6 +19,7 @@ bằng tiếng Việt, nguồn tin tiếng Anh, tiếng Việt hoặc tiếng Tr
 4. **Tỷ giá ngoại tệ** — chủ yếu USD/VND; thêm EUR/CNY khi biến động lớn.
 5. **Chiến tranh và khả năng hòa bình** — diễn biến chiến sự chính và tiến
    trình đàm phán, ghi rõ bên nào nói gì, không đứng về phe nào.
+6. **Chứng khoán Việt Nam** — VN-Index, VN100 và hồ sơ từng doanh nghiệp trong rổ hiện hành. Theo dõi công bố theo mã, lưu nguồn và ngày hiệu lực trong không gian.
 
 **Không làm:** tin giật gân, crypto (mọi dạng), khuyên đầu tư, dự báo giá.
 
